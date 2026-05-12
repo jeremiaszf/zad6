@@ -1,5 +1,6 @@
 from src.manager import Manager
 from src.models import Parameters
+import sys
 
 
 def print_section_header(title: str):
@@ -64,10 +65,24 @@ def display_tenants(manager):
 
 
 if __name__ == '__main__':
-    parameters = Parameters()
-    manager = Manager(parameters)
+    if len(sys.argv) < 4:
+        print("Użycie: python main.py <apartment_key> <rok> <miesiac>")
+        sys.exit(1)
 
-    display_apartments(manager)
-    display_tenants(manager)
-    
-    print(f"\n{'=' * 70}\n")
+    apartment_key = sys.argv[1]
+    year = int(sys.argv[2])
+    month = int(sys.argv[3])
+
+    manager = Manager(Parameters())
+    settlement = manager.get_settlement(apartment_key, year, month)
+
+    if settlement:
+        print(f"Rozliczenie dla {apartment_key} ({month}/{year}):")
+        print(f"Kwota całkowita: {settlement.total_due_pln} PLN")
+        
+        tenant_settlements = manager.create_tenants_settlements(settlement)
+        if tenant_settlements:
+            for ts in tenant_settlements:
+                print(f"Lokator {ts.tenant} do zapłaty: {ts.total_due_pln} PLN")
+    else:
+        print("Brak rozliczenia dla tych danych.")
